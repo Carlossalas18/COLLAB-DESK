@@ -1,0 +1,981 @@
+:root {
+  --bg-main: #0a0a0a;
+  --bg-card: #121212;
+  --bg-elevated: #181818;
+  --border-crisp: #2a2a2a;
+  --border-strong: #ffffff;
+  --text-main: #ffffff;
+  --text-muted: #8e8e93;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Estados */
+  --st-pending: #52525b;
+  --st-progress: #0284c7;
+  --st-done: #16a34a;
+
+  /* Colores Cabecera Cartas Monopoly por Precio */
+  --tier-brown: #8D6E63;
+  --tier-blue: #4FC3F7;
+  --tier-orange: #FF8A65;
+  --tier-gold: #D4AF37;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+.app-shell {
+  width: 100%;
+  min-height: 100dvh;
+  background-color: var(--bg-main);
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+}
+
+.view {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.view.active {
+  display: flex;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================
+   1. PANTALLA INICIAL (QUIOSCO TÁCTIL)
+========================================== */
+.home-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.brand-badge {
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.16em;
+  padding: 8px 14px;
+  border: 2px solid var(--border-crisp);
+  border-radius: 10px;
+  background: var(--bg-card);
+}
+
+.backup-trigger {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 2px solid var(--border-crisp);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.backup-trigger:hover,
+.backup-trigger:active {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.kiosk-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 768px) {
+  .kiosk-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
+
+.kiosk-tile {
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 20px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.kiosk-tile:hover {
+  border-color: #ffffff;
+  background: #161616;
+}
+
+.kiosk-tile:active {
+  transform: scale(0.985);
+}
+
+.tile-add {
+  background: #111111;
+  border-color: #3a3a3a;
+}
+
+.tile-counter {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #1f1f1f;
+  border: 1.5px solid #333333;
+  color: #e4e4e7;
+}
+
+.tile-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.tile-title {
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.tile-sub {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.tile-arrow {
+  align-self: flex-end;
+  font-size: 2rem;
+  font-weight: 800;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  border: 2px solid #2e2e2e;
+  display: grid;
+  place-items: center;
+}
+
+.tile-add .tile-arrow {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+
+/* ==========================================
+   2. CABECERAS Y WIZARD PASO A PASO
+========================================== */
+.view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.nav-rect-btn {
+  background: var(--bg-card);
+  color: #ffffff;
+  border: 2px solid var(--border-crisp);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.nav-rect-btn:hover {
+  border-color: #ffffff;
+}
+
+.nav-rect-btn.muted {
+  color: var(--text-muted);
+}
+
+.nav-rect-btn.accent {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+
+.step-indicator,
+.list-summary {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.wizard-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.wizard-step {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wizard-step.active {
+  display: flex;
+}
+
+.step-title {
+  font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.step-desc {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-top: -8px;
+}
+
+.kiosk-text-input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 2px solid #444444;
+  border-radius: 16px;
+  padding: 22px 20px;
+  color: #ffffff;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  outline: none;
+}
+
+.kiosk-text-input:focus {
+  border-color: #ffffff;
+}
+
+/* Paso 2: Prendas */
+.garment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .garment-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.garment-btn {
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 14px;
+  padding: 16px 12px;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.garment-btn.has-qty {
+  border-color: #ffffff;
+  background: #1d1d1d;
+}
+
+.garment-badge {
+  background: #ffffff;
+  color: #0a0a0a;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.selected-garments-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.garment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1b1b1b;
+  border: 2px solid #3a3a3a;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.chip-ctrl {
+  background: #2c2c2c;
+  border: none;
+  color: #ffffff;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.value-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 16px;
+  padding: 14px 18px;
+  gap: 12px;
+}
+
+.value-box label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #d4d4d8;
+}
+
+.kiosk-number-input {
+  width: 130px;
+  background: #1c1c1c;
+  border: 2px solid #444444;
+  border-radius: 12px;
+  padding: 12px;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 900;
+  text-align: right;
+  outline: none;
+}
+
+.kiosk-number-input:focus {
+  border-color: #ffffff;
+}
+
+/* Paso 3: Formatos y Cantidad */
+.format-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.rect-toggle {
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 14px;
+  padding: 20px 14px;
+  color: #a1a1aa;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.rect-toggle.active {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+
+.stepper-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 16px;
+  padding: 14px 18px;
+}
+
+.stepper-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.stepper-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stepper-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #1f1f1f;
+  border: 2px solid #3f3f46;
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.stepper-btn:active {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+.stepper-val {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 900;
+  min-width: 36px;
+  text-align: center;
+}
+
+.notes-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notes-box label,
+.block-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.kiosk-sub-input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 14px;
+  padding: 16px;
+  color: #ffffff;
+  font-size: 1rem;
+  outline: none;
+}
+
+.kiosk-sub-input:focus {
+  border-color: #ffffff;
+}
+
+/* Paso 4: Fechas y Estado */
+.date-mode-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mini-tab {
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 12px;
+  padding: 12px 8px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mini-tab.active {
+  border-color: #ffffff;
+  color: #ffffff;
+  background: #1b1b1b;
+}
+
+.date-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.date-field.full {
+  grid-column: 1 / -1;
+}
+
+.date-field label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.kiosk-date-input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 12px;
+  padding: 14px;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color-scheme: dark;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.status-rect {
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 14px;
+  padding: 20px 10px;
+  color: #a1a1aa;
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.status-rect.active[data-status="Sin empezar"] {
+  background: var(--st-pending);
+  border-color: #a1a1aa;
+  color: #ffffff;
+}
+
+.status-rect.active[data-status="En progreso"] {
+  background: var(--st-progress);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+.status-rect.active[data-status="Listo"] {
+  background: var(--st-done);
+  border-color: #86efac;
+  color: #ffffff;
+}
+
+.step-error {
+  color: #f87171;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.wizard-footer {
+  max-width: 720px;
+  width: 100%;
+  margin: 18px auto 0;
+}
+
+.kiosk-primary-cta {
+  width: 100%;
+  background: #ffffff;
+  color: #0a0a0a;
+  border: 2px solid #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.kiosk-primary-cta:active {
+  transform: scale(0.99);
+}
+
+.kiosk-secondary-cta {
+  width: 100%;
+  display: block;
+  text-align: center;
+  background: #181818;
+  color: #ffffff;
+  border: 2px solid #3a3a3a;
+  border-radius: 16px;
+  padding: 18px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+/* ==========================================
+   3. VISTA "VER COLLABS" (CARTAS MONOPOLY)
+========================================== */
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.filter-btn {
+  background: var(--bg-card);
+  border: 2px solid var(--border-crisp);
+  border-radius: 12px;
+  padding: 12px 6px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+  padding-bottom: 24px;
+}
+
+/* Carta de Propiedad estilo Monopoly */
+.monopoly-card {
+  background: #121212;
+  border: 3px solid #ffffff;
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+}
+
+.card-deed-header {
+  border: 3px solid #0a0a0a;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: #0a0a0a;
+}
+
+.card-deed-header.tier-brown {
+  background-color: var(--tier-brown);
+  color: #ffffff;
+}
+
+.card-deed-header.tier-blue {
+  background-color: var(--tier-blue);
+  color: #0a0a0a;
+}
+
+.card-deed-header.tier-orange {
+  background-color: var(--tier-orange);
+  color: #0a0a0a;
+}
+
+.card-deed-header.tier-gold {
+  background-color: var(--tier-gold);
+  color: #0a0a0a;
+}
+
+.deed-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.deed-kicker {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.8;
+}
+
+.deed-brand {
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.deed-price {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 900;
+  background: rgba(10, 10, 10, 0.14);
+  padding: 6px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.card-deed-body {
+  padding: 12px 6px 4px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.deed-row {
+  padding: 10px 4px;
+  border-bottom: 1.5px solid #262626;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deed-row:last-of-type {
+  border-bottom: none;
+}
+
+.deed-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.deed-val {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  line-height: 1.35;
+}
+
+/* Etiquetas rectangulares de contenido */
+.content-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.qty-pill {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 900;
+  background: #ffffff;
+  color: #0a0a0a;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.format-tag {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tag-tiktok {
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1.5px solid #38bdf8;
+}
+
+.tag-reel {
+  background: #2e1065;
+  color: #e879f9;
+  border: 1.5px solid #e879f9;
+}
+
+.tag-post {
+  background: #3f2e12;
+  color: #fbbf24;
+  border: 1.5px solid #fbbf24;
+}
+
+.tag-story {
+  background: #064e3b;
+  color: #34d399;
+  border: 1.5px solid #34d399;
+}
+
+.tag-other {
+  background: #27272a;
+  color: #e4e4e7;
+  border: 1.5px solid #71717a;
+}
+
+/* Selector rápido de estado en la carta */
+.card-footer-controls {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px solid #262626;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-status-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.qs-btn {
+  background: #1a1a1a;
+  border: 1.5px solid #2e2e2e;
+  border-radius: 8px;
+  padding: 9px 4px;
+  color: #71717a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qs-btn.active[data-st="Sin empezar"] {
+  background: var(--st-pending);
+  border-color: #a1a1aa;
+  color: #ffffff;
+}
+
+.qs-btn.active[data-st="En progreso"] {
+  background: var(--st-progress);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+.qs-btn.active[data-st="Listo"] {
+  background: var(--st-done);
+  border-color: #86efac;
+  color: #ffffff;
+}
+
+.card-meta-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.meta-mini-btn {
+  background: transparent;
+  border: 1.5px solid #2c2c2c;
+  border-radius: 8px;
+  padding: 6px 12px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.meta-mini-btn:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.meta-mini-btn.danger:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 20px;
+  border: 2px dashed #2a2a2a;
+  border-radius: 16px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* ==========================================
+   4. DIALOG BACKUP JSON
+========================================== */
+.kiosk-dialog {
+  margin: auto;
+  background: #121212;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 20px;
+  padding: 22px;
+  width: min(92vw, 430px);
+}
+
+.kiosk-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.dialog-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dialog-head h2 {
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.dialog-text {
+  font-size: 0.9rem;
+  color: #a1a1aa;
+  line-height: 1.45;
+}
+
+.dialog-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.backup-msg {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #4ade80;
+  text-align: center;
+}

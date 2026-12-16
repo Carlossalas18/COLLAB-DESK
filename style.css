@@ -118,8 +118,6 @@ html, body {
 }
 
 .kiosk-tile {
-  background: var(--bg-card);
-  border: 2px solid var(--border-crisp);
   border-radius: 20px;
   padding: 28px;
   display: flex;
@@ -127,35 +125,63 @@ html, body {
   justify-content: space-between;
   align-items: flex-start;
   text-align: left;
-  color: #ffffff;
   cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.14s ease, filter 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
-.kiosk-tile:hover {
-  border-color: #ffffff;
-  background: #161616;
+/* Botón VER COLLABS — Azul Eléctrico / Cobalto */
+.tile-view {
+  background-color: #2563EB;
+  border: 3px solid #60A5FA;
+  color: #FFFFFF;
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.28);
+}
+
+.tile-view:hover {
+  background-color: #1D4ED8;
+  border-color: #FFFFFF;
+  box-shadow: 0 16px 36px rgba(37, 99, 235, 0.42);
+}
+
+/* Botón AÑADIR COLLAB + — Verde Esmeralda Vibrante */
+.tile-add {
+  background-color: #10B981;
+  border: 3px solid #6EE7B7;
+  color: #0A0A0A;
+  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.28);
+}
+
+.tile-add:hover {
+  background-color: #059669;
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 0 16px 36px rgba(16, 185, 129, 0.42);
 }
 
 .kiosk-tile:active {
   transform: scale(0.985);
-}
-
-.tile-add {
-  background: #111111;
-  border-color: #3a3a3a;
+  filter: brightness(0.95);
 }
 
 .tile-counter {
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.12em;
   padding: 6px 12px;
   border-radius: 8px;
-  background: #1f1f1f;
-  border: 1.5px solid #333333;
-  color: #e4e4e7;
+}
+
+.tile-view .tile-counter {
+  background: rgba(10, 10, 10, 0.26);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+}
+
+.tile-add .tile-counter {
+  background: rgba(10, 10, 10, 0.14);
+  border: 1.5px solid rgba(10, 10, 10, 0.28);
+  color: inherit;
 }
 
 .tile-main {
@@ -175,26 +201,54 @@ html, body {
 .tile-sub {
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: var(--text-muted);
+  font-weight: 700;
   letter-spacing: 0.06em;
+}
+
+.tile-view .tile-sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.tile-add .tile-sub {
+  color: rgba(10, 10, 10, 0.78);
+}
+
+.tile-add:hover .tile-sub {
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .tile-arrow {
   align-self: flex-end;
   font-size: 2rem;
-  font-weight: 800;
-  width: 54px;
-  height: 54px;
+  font-weight: 900;
+  width: 56px;
+  height: 56px;
   border-radius: 14px;
-  border: 2px solid #2e2e2e;
   display: grid;
   place-items: center;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.tile-view .tile-arrow {
+  background: #FFFFFF;
+  color: #2563EB;
+  border: 2px solid #FFFFFF;
 }
 
 .tile-add .tile-arrow {
-  background: #ffffff;
-  color: #0a0a0a;
-  border-color: #ffffff;
+  background: #0A0A0A;
+  color: #10B981;
+  border: 2px solid #0A0A0A;
+}
+
+.tile-add:hover .tile-arrow {
+  background: #FFFFFF;
+  color: #059669;
+  border-color: #FFFFFF;
+}
+
+.kiosk-tile:hover .tile-arrow {
+  transform: translateX(3px);
 }
 
 /* ==========================================
